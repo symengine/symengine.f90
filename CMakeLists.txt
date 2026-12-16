@@ -52,7 +52,8 @@ else()
     set(HAVE_SYMENGINE_FLINT False)
 endif()
 
-if(SYMENGINE_LLVM_COMPONENTS)
+# SYMENGINE_LLVM_COMPONENTS is empty if SymEngine is a shared library
+if(HAVE_SYMENGINE_LLVM OR SYMENGINE_LLVM_COMPONENTS)
     set(HAVE_SYMENGINE_LLVM True)
 else()
     set(HAVE_SYMENGINE_LLVM False)
