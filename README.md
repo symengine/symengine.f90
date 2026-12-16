@@ -4,7 +4,7 @@ Fortran wrappers of SymEngine
 
 ## Installation
 
-Install SymEngine:
+Install SymEngine (0.16.0 or later):
 
     cmake -DCMAKE_INSTALL_PREFIX=/some/path .
     make

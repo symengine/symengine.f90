@@ -29,6 +29,7 @@ integer, parameter :: BACKEND_NONE = 0, BACKEND_LAMBDA = 1, BACKEND_LLVM = 2
 type Lambdify
     type(c_ptr), private :: ptr = c_null_ptr
     integer, private :: backend = BACKEND_NONE
+    integer, private :: nin = 0, nout = 0
 contains
     procedure :: lambdify_init_ptr, lambdify_init_basic
     generic :: init => lambdify_init_ptr, lambdify_init_basic
@@ -116,6 +117,8 @@ subroutine lambdify_init_ptr(this, args, exprs, cse, backend, opt_level)
 
     call c_vecbasic_free(vargs)
     call c_vecbasic_free(vexprs)
+    this%nin = size(args)
+    this%nout = size(exprs)
     if (exception /= 0) then
         call this%free()
         call handle_exception(int(exception, c_long))
@@ -146,30 +149,14 @@ function lambdify_num_inputs(this) result(res)
     class(Lambdify), intent(in) :: this
     integer :: res
 
-    res = 0
-    select case (this%backend)
-    case (BACKEND_LAMBDA)
-        res = int(c_lambda_real_double_visitor_get_num_inputs(this%ptr))
-#ifdef HAVE_SYMENGINE_LLVM
-    case (BACKEND_LLVM)
-        res = int(c_llvm_double_visitor_get_num_inputs(this%ptr))
-#endif
-    end select
+    res = this%nin
 end function
 
 function lambdify_num_outputs(this) result(res)
     class(Lambdify), intent(in) :: this
     integer :: res
 
-    res = 0
-    select case (this%backend)
-    case (BACKEND_LAMBDA)
-        res = int(c_lambda_real_double_visitor_get_num_outputs(this%ptr))
-#ifdef HAVE_SYMENGINE_LLVM
-    case (BACKEND_LLVM)
-        res = int(c_llvm_double_visitor_get_num_outputs(this%ptr))
-#endif
-    end select
+    res = this%nout
 end function
 
 ! Evaluates at npts points. inps and outs are stored point after point.
@@ -197,12 +184,8 @@ subroutine lambdify_eval_point(this, inps, outs)
     real(c_double), dimension(:), intent(in) :: inps
     real(c_double), dimension(:), intent(out) :: outs
 
-    integer :: nin, nout
-
     if (this%backend == BACKEND_NONE) error stop "Lambdify: eval called before init"
-    nin = this%num_inputs()
-    nout = this%num_outputs()
-    if (size(inps) /= nin .or. size(outs) /= nout) then
+    if (size(inps) /= this%nin .or. size(outs) /= this%nout) then
         error stop "Lambdify: eval called with arrays of the wrong size"
     end if
     call lambdify_call(this, inps, outs, 1)
@@ -214,12 +197,9 @@ subroutine lambdify_eval_batch(this, inps, outs)
     real(c_double), dimension(:, :), intent(in) :: inps
     real(c_double), dimension(:, :), intent(out) :: outs
 
-    integer :: nin, nout
-
     if (this%backend == BACKEND_NONE) error stop "Lambdify: eval called before init"
-    nin = this%num_inputs()
-    nout = this%num_outputs()
-    if (size(inps, 1) /= nin .or. size(outs, 1) /= nout .or. size(inps, 2) /= size(outs, 2)) then
+    if (size(inps, 1) /= this%nin .or. size(outs, 1) /= this%nout .or. &
+        size(inps, 2) /= size(outs, 2)) then
         error stop "Lambdify: eval called with arrays of the wrong shape"
     end if
     call lambdify_call(this, inps, outs, size(inps, 2))
@@ -260,6 +240,8 @@ subroutine lambdify_free(this)
     end if
     this%ptr = c_null_ptr
     this%backend = BACKEND_NONE
+    this%nin = 0
+    this%nout = 0
 end subroutine
 
 subroutine lambdify_final(this)

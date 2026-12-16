@@ -425,16 +425,6 @@ interface
         type(c_ptr), value :: self, args, exprs
         integer(c_int), value :: perform_cse
     end function
-    integer(c_size_t) function c_lambda_real_double_visitor_get_num_inputs(self) &
-            bind(c, name='lambda_real_double_visitor_get_num_inputs')
-        import :: c_size_t, c_ptr
-        type(c_ptr), value :: self
-    end function
-    integer(c_size_t) function c_lambda_real_double_visitor_get_num_outputs(self) &
-            bind(c, name='lambda_real_double_visitor_get_num_outputs')
-        import :: c_size_t, c_ptr
-        type(c_ptr), value :: self
-    end function
     subroutine c_lambda_real_double_visitor_call_batch(self, outs, inps, npts) &
             bind(c, name='lambda_real_double_visitor_call_batch')
         import :: c_ptr, c_double, c_size_t
@@ -456,16 +446,6 @@ interface
         import :: c_int, c_ptr
         type(c_ptr), value :: self, args, exprs
         integer(c_int), value :: perform_cse, opt_level
-    end function
-    integer(c_size_t) function c_llvm_double_visitor_get_num_inputs(self) &
-            bind(c, name='llvm_double_visitor_get_num_inputs')
-        import :: c_size_t, c_ptr
-        type(c_ptr), value :: self
-    end function
-    integer(c_size_t) function c_llvm_double_visitor_get_num_outputs(self) &
-            bind(c, name='llvm_double_visitor_get_num_outputs')
-        import :: c_size_t, c_ptr
-        type(c_ptr), value :: self
     end function
     subroutine c_llvm_double_visitor_call_batch(self, outs, inps, npts) &
             bind(c, name='llvm_double_visitor_call_batch')
