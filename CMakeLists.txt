@@ -5,7 +5,7 @@ set (CMAKE_Fortran_MODULE_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/mod")
 option(BUILD_SHARED_LIBS "Build using shared libraries")
 
 set(CMAKE_PREFIX_PATH ${SymEngine_DIR} ${CMAKE_PREFIX_PATH})
-find_package(SymEngine 0.3.0 REQUIRED CONFIG
+find_package(SymEngine 0.16.0 REQUIRED CONFIG
              PATH_SUFFIXES lib/cmake/symengine cmake/symengine CMake/)
 message("SymEngine_DIR : " ${SymEngine_DIR})
 set(CMAKE_BUILD_TYPE ${SYMENGINE_BUILD_TYPE})
@@ -52,7 +52,8 @@ else()
     set(HAVE_SYMENGINE_FLINT False)
 endif()
 
-if(SYMENGINE_LLVM_COMPONENTS)
+# SYMENGINE_LLVM_COMPONENTS is empty if SymEngine is a shared library
+if(HAVE_SYMENGINE_LLVM OR SYMENGINE_LLVM_COMPONENTS)
     set(HAVE_SYMENGINE_LLVM True)
 else()
     set(HAVE_SYMENGINE_LLVM False)
